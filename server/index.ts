@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { startEmailCrons } from "./email";
+import { startDailyEmail, DAILY_EMAIL_CORS_PATHS } from "./daily-email";
 import { startTrafficCron } from "./traffic";
 import { createServer } from "http";
 import path from "path";
@@ -108,6 +109,9 @@ const developmentOrigins = new Set(["http://localhost:3000", "http://localhost:5
 // CORS is intentionally restricted to first-party browser applications. Native
 // apps do not send Origin and are served through bearer authentication instead.
 app.use((req, res, next) => {
+  // The public daily-email signup applies its own, narrower origin list
+  // (start./www./apex marketing sites) inside server/daily-email/routes.ts.
+  if (DAILY_EMAIL_CORS_PATHS.includes(req.path)) return next();
   const origin = req.header("origin");
   const allowed = new Set(productionOrigins);
   if (process.env.NODE_ENV !== "production") developmentOrigins.forEach(value => allowed.add(value));
@@ -203,6 +207,11 @@ app.use((req, res, next) => {
   // tile self-refreshes. The handler is a no-op when Cloudflare credentials
   // are absent, so this is safe in every environment.
   startTrafficCron();
+
+  // Daily verse email scheduler (06:00 America/Chicago + catch-up ticks).
+  // Every tick is a no-op unless DAILY_EMAIL_SEND_ENABLED=true; separate from
+  // EMAIL_AUTOMATION_ENABLED and the church email crons.
+  startDailyEmail();
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

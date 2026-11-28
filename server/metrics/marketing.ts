@@ -326,6 +326,66 @@ export function computeMarketingMetrics(
     waitlist.byCampaign = group("campaign");
   }
 
+  // ─── Daily verse email (server/daily-email) ──────────────────────────────
+  // Counts only: no addresses, names or tokens leave this module.
+  let dailyEmailSignupsByDay = new Map<string, number>();
+  let dailyEmailUnsubscribesByDay = new Map<string, number>();
+  let dailyEmailSendsByDay = new Map<string, number>();
+  const dailyVerseEmail = {
+    available: has("daily_email_subscribers"),
+    totalActive: 0,
+    totalUnsubscribed: 0,
+    signupsInWindow: 0,
+    unsubscribesInWindow: 0,
+    sendsInWindow: 0,
+    failedSendsInWindow: 0,
+    bySource: {} as Record<string, number>,
+    byMedium: {} as Record<string, number>,
+    byCampaign: {} as Record<string, number>,
+  };
+  if (dailyVerseEmail.available) {
+    const inWindow = `substr(created_at, 1, 10) BETWEEN ? AND ?`;
+    const totals = get<{ active: number; unsubscribed: number }>(
+      `SELECT COALESCE(SUM(status = 'active'), 0) AS active, COALESCE(SUM(status = 'unsubscribed'), 0) AS unsubscribed
+       FROM daily_email_subscribers`,
+    );
+    dailyVerseEmail.totalActive = totals?.active ?? 0;
+    dailyVerseEmail.totalUnsubscribed = totals?.unsubscribed ?? 0;
+    dailyEmailSignupsByDay = series(all<DayCount>(
+      `SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS n FROM daily_email_subscribers WHERE ${inWindow} GROUP BY day`,
+      startDate, endDate,
+    ));
+    dailyEmailUnsubscribesByDay = series(all<DayCount>(
+      `SELECT substr(unsubscribed_at, 1, 10) AS day, COUNT(*) AS n FROM daily_email_subscribers
+       WHERE unsubscribed_at IS NOT NULL AND substr(unsubscribed_at, 1, 10) BETWEEN ? AND ? GROUP BY day`,
+      startDate, endDate,
+    ));
+    dailyVerseEmail.signupsInWindow = Array.from(dailyEmailSignupsByDay.values()).reduce((a, b) => a + b, 0);
+    dailyVerseEmail.unsubscribesInWindow = Array.from(dailyEmailUnsubscribesByDay.values()).reduce((a, b) => a + b, 0);
+    const group = (column: "source" | "medium" | "campaign") => {
+      const out: Record<string, number> = {};
+      for (const r of all<{ k: string; n: number }>(
+        `SELECT ${column} AS k, COUNT(*) AS n FROM daily_email_subscribers WHERE ${inWindow}
+         GROUP BY k ORDER BY n DESC LIMIT ${TOP_N}`, startDate, endDate,
+      )) out[r.k || "(none)"] = r.n;
+      return out;
+    };
+    dailyVerseEmail.bySource = group("source");
+    dailyVerseEmail.byMedium = group("medium");
+    dailyVerseEmail.byCampaign = group("campaign");
+    if (has("daily_email_sends")) {
+      dailyEmailSendsByDay = series(all<DayCount>(
+        `SELECT entry_date AS day, COUNT(*) AS n FROM daily_email_sends
+         WHERE status = 'sent' AND entry_date BETWEEN ? AND ? GROUP BY day`, startDate, endDate,
+      ));
+      dailyVerseEmail.sendsInWindow = Array.from(dailyEmailSendsByDay.values()).reduce((a, b) => a + b, 0);
+      dailyVerseEmail.failedSendsInWindow = get<Count>(
+        `SELECT COUNT(*) AS n FROM daily_email_sends WHERE status = 'failed' AND entry_date BETWEEN ? AND ?`,
+        startDate, endDate,
+      )?.n ?? 0;
+    }
+  }
+
   // ─── Smart download link clicks (/get, /download) ─────────────────────────
   // PII-free by construction: the table only has timestamp, src, campaign and
   // a coarse platform bucket.
@@ -400,6 +460,9 @@ export function computeMarketingMetrics(
     stayConnectedSignups: memberSignupsByDay.get(date) ?? 0,
     waitlistSignups: waitlistByDay.get(date) ?? 0,
     smartLinkClicks: smartLinkByDay.get(date) ?? 0,
+    dailyEmailSignups: dailyEmailSignupsByDay.get(date) ?? 0,
+    dailyEmailUnsubscribes: dailyEmailUnsubscribesByDay.get(date) ?? 0,
+    dailyEmailSends: dailyEmailSendsByDay.get(date) ?? 0,
   }));
   const sum = (key: keyof (typeof daily)[number]) =>
     daily.reduce((acc, d) => acc + (typeof d[key] === "number" ? (d[key] as number) : 0), 0);
@@ -429,6 +492,9 @@ export function computeMarketingMetrics(
       stayConnectedSignups: sum("stayConnectedSignups"),
       waitlistSignups: sum("waitlistSignups"),
       smartLinkClicks: sum("smartLinkClicks"),
+      dailyEmailSignups: sum("dailyEmailSignups"),
+      dailyEmailUnsubscribes: sum("dailyEmailUnsubscribes"),
+      dailyEmailSends: sum("dailyEmailSends"),
     },
     subscriptions: {
       activeByProduct,
@@ -437,7 +503,7 @@ export function computeMarketingMetrics(
       lapsedAllTime,
     },
     donations: { amountCentsByCurrency: donationAmountCentsByCurrency, byFrequency: donationsByFrequency },
-    attribution: { stayConnectedSignupsBySource: memberSignupsBySource, launchWaitlist: waitlist, smartLinkClicks },
+    attribution: { stayConnectedSignupsBySource: memberSignupsBySource, launchWaitlist: waitlist, smartLinkClicks, dailyVerseEmail },
     daily,
     definitions: {
       usersByTier: "Effective tier now (store subscriptions count as paid only until their stored expiry; manual grants always count).",
@@ -451,6 +517,7 @@ export function computeMarketingMetrics(
       stayConnectedSignups: "member_signups rows (first-visit stay-connected modal), grouped by their source label.",
       launchWaitlist: "Pre-launch waitlist signups with self-reported device and UTM-style source/medium/campaign labels (top 25 each).",
       smartLinkClicks: "GET requests to the public smart download link (/get, /download) by whitelisted src/campaign label and coarse platform (ios/android/desktop/other; crawlers count as other). Clicks are not installs. iPads in desktop mode are counted as desktop before the page's client-side redirect. Top 25 sources/campaigns. No IP or User-Agent is stored.",
+      dailyVerseEmail: "Daily verse email (server/daily-email): subscriber signups by UTC day and source/medium/campaign label (top 25), unsubscribes by UTC day, and successful sends (daily + late-joiner welcome) by entry date (America/Chicago). Counts only.",
       internal: `Excluded by default: is_test_user = 1 or email ending ${INTERNAL_EMAIL_SUFFIX} (staff and store-review accounts). Pass includeInternal=true to include them.`,
     },
     notDerivable: [

@@ -1,4 +1,4 @@
-import type { Express, Request, Response, NextFunction } from "express";
+import type { Express, Request, Response, NextFunction, RequestHandler } from "express";
 import { type Server } from "http";
 import { randomBytes } from "crypto";
 import { storage } from "./storage";
@@ -57,6 +57,7 @@ import { registerWaitlist } from "./waitlist/routes";
 import { createWaitlistStore } from "./waitlist/store";
 import { sendWaitlistWelcome } from "./waitlist/email";
 import { registerMarketingMetrics } from "./metrics/marketing";
+import { setupDailyEmail } from "./daily-email";
 import { registerSmartLink } from "./smart-link/routes";
 import { createSmartLinkStore } from "./smart-link/store";
 
@@ -117,14 +118,18 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
 }
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
+  const ownerGuard: RequestHandler = (req, res, next) => requireAdmin(req, res, () => {
+    if (req.admin?.role !== "owner") return res.status(403).json({ error: "Owner access required." });
+    next();
+  });
   registerWaitlist(app, {
     store: createWaitlistStore(sqlite),
     sendWelcome: sendWaitlistWelcome,
-    ownerGuard: (req, res, next) => requireAdmin(req, res, () => {
-      if (req.admin?.role !== "owner") return res.status(403).json({ error: "Owner access required." });
-      next();
-    }),
+    ownerGuard,
   });
+  // Daily verse email (public signup + unsubscribe, owner-only admin). Separate
+  // module/tables from the waitlist; the send scheduler starts in index.ts.
+  setupDailyEmail(app, { sqlite, ownerGuard });
   // Public smart download link (/get, /download). Not under /api, so it never
   // reaches the auth gate; registered before the production SPA catch-all.
   const smartLinkStore = createSmartLinkStore(sqlite);
