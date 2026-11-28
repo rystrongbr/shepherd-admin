@@ -81,6 +81,22 @@ async function seed() {
   for (const [email, device, source] of [["w1.secret@example.com", "iphone", "podcast"], ["w2.secret@example.com", "android", "podcast"], ["w3.secret@example.com", "iphone", ""]] as const) {
     store.insert({ email, firstName: "Wfirst", device, source, medium: "audio", campaign: "launch", content: "" });
   }
+  // The waitlist store stamps rows with the real clock; pin them to the fixed
+  // test "today" so this suite doesn't depend on when it runs.
+  sqlite.prepare("UPDATE launch_waitlist SET created_at = ?").run(day(0));
+
+  const { createDailyEmailStore } = await import("../daily-email/store");
+  const daily = createDailyEmailStore(sqlite);
+  const sub = (email: string, source: string, at: Date) =>
+    daily.subscribe({ email, firstName: "Dfirst", source, medium: "web", campaign: "advent", content: "" }, at)!.id;
+  const ds1 = sub("d1.secret@example.com", "start_page", new Date(day(0)));
+  const ds2 = sub("d2.secret@example.com", "start_page", new Date(day(1)));
+  const ds3 = sub("d3.secret@example.com", "", new Date(day(1)));
+  daily.claim(ds1, day(0).slice(0, 10), "daily"); daily.finish(ds1, day(0).slice(0, 10), "sent");
+  daily.claim(ds2, day(0).slice(0, 10), "daily"); daily.finish(ds2, day(0).slice(0, 10), "sent");
+  daily.claim(ds2, day(1).slice(0, 10), "welcome"); daily.finish(ds2, day(1).slice(0, 10), "failed");
+  const token = (sqlite.prepare("SELECT unsubscribe_token AS t FROM daily_email_subscribers WHERE id = ?").get(ds3) as { t: string }).t;
+  daily.unsubscribe(token, new Date(day(0)));
   return sqlite;
 }
 
@@ -252,4 +268,33 @@ test("wired into the real route table ahead of the /api admin gate; the token un
       assert.equal((await call(server, "/api/health")).status, 200);
     } finally { server.close(); }
   } finally { delete process.env.MARKETING_METRICS_TOKEN; }
+});
+
+test("daily verse email: aggregate counts only, no addresses or tokens", async () => {
+  const server = await start({ MARKETING_METRICS_TOKEN: TOKEN });
+  try {
+    const { body, text } = await call(server, "/api/admin/metrics/marketing?days=30", `Bearer ${TOKEN}`);
+    const d = body.attribution.dailyVerseEmail;
+    assert.equal(d.available, true);
+    assert.equal(d.totalActive, 2);
+    assert.equal(d.totalUnsubscribed, 1);
+    assert.equal(d.signupsInWindow, 3);
+    assert.equal(d.unsubscribesInWindow, 1);
+    assert.equal(d.sendsInWindow, 2);
+    assert.equal(d.failedSendsInWindow, 1);
+    assert.deepEqual(d.bySource, { start_page: 2, "(none)": 1 });
+    const today = body.daily.find((r: any) => r.date === "2026-11-19");
+    const yesterday = body.daily.find((r: any) => r.date === "2026-11-18");
+    assert.equal(today.dailyEmailSignups, 1);
+    assert.equal(yesterday.dailyEmailSignups, 2);
+    assert.equal(today.dailyEmailSends, 2);
+    assert.equal(today.dailyEmailUnsubscribes, 1);
+    assert.equal(body.windowTotals.dailyEmailSends, 2);
+    assert.ok(!text.includes("secret@example.com"));
+    assert.ok(!text.includes("Dfirst"));
+    const { sqlite } = await setup();
+    for (const { t } of sqlite.prepare("SELECT unsubscribe_token AS t FROM daily_email_subscribers").all() as { t: string }[]) {
+      assert.ok(!text.includes(t));
+    }
+  } finally { server.close(); }
 });

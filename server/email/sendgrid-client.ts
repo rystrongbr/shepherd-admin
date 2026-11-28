@@ -114,10 +114,15 @@ export async function sgSendMail(
     categories?: string[];
     customArgs?: Record<string, string>;
     replyTo?: string;
+    /** Extra MIME headers (e.g. List-Unsubscribe). Optional; existing callers unaffected. */
+    headers?: Record<string, string>;
+    /** When true, the recipient address is never written to logs. Default false. */
+    redactRecipient?: boolean;
   },
 ): Promise<{ success: boolean; messageId?: string; error?: string }> {
+  const logTo = payload.redactRecipient ? "[redacted]" : payload.to;
   if (emailConfig.dryRun) {
-    logger.info("sendgrid.dry_run.send_mail", { to: payload.to, subject: payload.subject });
+    logger.info("sendgrid.dry_run.send_mail", { to: logTo, subject: payload.subject });
     return { success: true, messageId: "dry-run" };
   }
 
@@ -135,9 +140,10 @@ export async function sgSendMail(
         text: payload.text,
         categories: payload.categories,
         customArgs: payload.customArgs,
+        ...(payload.headers ? { headers: payload.headers } : {}),
       });
       const messageId = response?.headers?.["x-message-id"] as string | undefined;
-      logger.info("sendgrid.send_mail.ok", { to: payload.to, attempt, messageId });
+      logger.info("sendgrid.send_mail.ok", { to: logTo, attempt, messageId });
       return { success: true, messageId };
     } catch (err: any) {
       const status = err?.code || err?.response?.statusCode;
@@ -145,7 +151,7 @@ export async function sgSendMail(
       const errorMsg = extractSendGridError(err);
 
       logger.warn("sendgrid.send_mail.error", {
-        to: payload.to,
+        to: logTo,
         attempt,
         status,
         retryable,
