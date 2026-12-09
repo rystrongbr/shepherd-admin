@@ -41,7 +41,7 @@
 <li><strong>Questions and conversations.</strong> The questions, prompts, feedback, and other material you submit, and the AI-generated answers and Scripture citations shown in your conversations. Conversations are stored on our servers so we can operate the Service, maintain your history, and address support or safety issues.</li>
 <li><strong>Church affiliation.</strong> If you elect to provide or connect it, information about your church affiliation or related organization.</li>
 <li><strong>Communications.</strong> The contents of messages you send to support, including your contact details and any information you include.</li>
-<li><strong>Subscription information.</strong> Your selected plan, subscription status, billing history, transaction identifiers, and limited payment-related records. Stripe processes payment card details; we do not receive or store your full card number, CVV, or other PCI payment-card data.</li>
+<li><strong>Subscription information.</strong> Your selected plan, subscription status, billing history, transaction identifiers, and limited payment-related records. Subscriptions are purchased through the Apple App Store or Google Play, and Apple or Google processes those payments. If you choose to give an optional one-time gift, Stripe processes that payment. We do not receive or store your full card number, CVV, or other PCI payment-card data.</li>
 </ul>
 <p>Please avoid including sensitive personal information in prompts, including protected health information, financial account credentials, government identification numbers, passwords, or information you would not want processed by our service providers.</p>
 <h3>Information collected automatically</h3>
@@ -49,7 +49,8 @@
 <ul>
 <li><strong>Device and log information,</strong> such as browser type, device type, app version, access times, error logs, and general location inferred from your IP address.</li>
 <li><strong>IP address and security information</strong> used to secure accounts, investigate abuse, apply rate limits, and maintain Service integrity.</li>
-<li><strong>Usage and analytics events,</strong> such as sign-in events, feature use, plan changes, daily question counts, and interaction patterns. We use PostHog for these analytics.</li>
+<li><strong>Usage and analytics events,</strong> such as sign-in events, feature use, plan changes, daily question counts, and interaction patterns. We use PostHog for these analytics on the web.</li>
+<li><strong>App analytics.</strong> In our iOS and Android apps, we use HeyCatch to understand how the app is used. It records which screens you open, taps on buttons and their labels on other screens, your device model, operating system, app version, language and time zone, and a general location (such as country) inferred from your IP address. It links these events to your account using our internal account number and your plan, never your email address or name. It does not record taps or text on the Ask, History or Journal screens, so it never receives your questions, the answers you get, or your journal entries.</li>
 <li><strong>Cookie and local-storage data</strong> described in Section 6.</li>
 </ul>
 <p>We do not seek to collect precise geolocation, biometric data, or full payment-card information.</p>
@@ -72,9 +73,11 @@
 <p>We may share information with carefully selected providers that process it on our behalf and under our instructions:</p>
 <ul>
 <li><strong>Anthropic</strong> generates AI responses from the prompts submitted to the Service.</li>
-<li><strong>Stripe</strong> processes subscription payments and related fraud-prevention functions.</li>
+<li><strong>Apple and Google</strong> process in-app subscription payments made through the App Store or Google Play.</li>
+<li><strong>Stripe</strong> processes optional one-time gifts and related fraud-prevention functions.</li>
 <li><strong>SendGrid</strong> sends magic-link, transactional, account, and Service emails.</li>
-<li><strong>PostHog</strong> provides product analytics and helps us understand how the Service is used.</li>
+<li><strong>PostHog</strong> provides product analytics and helps us understand how the Service is used on the web.</li>
+<li><strong>HeyCatch</strong> provides product analytics for our iOS and Android apps, as described in Section 2.</li>
 <li><strong>Cloudflare</strong> provides security, network, performance, and protective services.</li>
 <li><strong>Railway</strong> hosts application infrastructure and related data-storage services.</li>
 <li><strong>Meta Platforms</strong> receives limited information from visitors to our marketing landing page through the Meta Pixel (see Section 6). Meta does not receive information from the My Shepherd app.</li>
@@ -83,7 +86,7 @@
 <h2>5. Safety-Related Processing</h2>
 <p>My Shepherd may use automated systems to identify language suggesting self-harm, suicide, or an immediate mental-health crisis. When detected, the Service may show an urgent message directing you to contact the 988 Suicide &amp; Crisis Lifeline or emergency services. This automated detection can be inaccurate and is not a monitoring, counseling, emergency-response, or crisis-intervention service. Do not rely on My Shepherd to recognize or respond to an emergency.</p>
 <h2>6. Cookies and Similar Technologies</h2>
-<p>We use cookies and local storage to keep the Service working, secure sessions, remember certain preferences, and measure Service usage. These may include session tokens, authentication state, rate-limit or security data, and PostHog analytics identifiers.</p>
+<p>We use cookies and local storage to keep the Service working, secure sessions, remember certain preferences, and measure Service usage. These may include session tokens, authentication state, rate-limit or security data, and PostHog analytics identifiers. In our iOS and Android apps, HeyCatch stores a random analytics identifier on your device. Journal entries you write in the app are stored only on your device and are not sent to us or to our analytics providers.</p>
 <h3>Meta Pixel on our marketing landing page</h3>
 <p>Our marketing landing page at <code>start.myshepherdapp.church</code> uses the Meta Pixel, a tool from Meta Platforms, Inc., to measure whether our Facebook and Instagram ads lead people to the page and to the app stores, and to show My Shepherd ads to people who have visited the page. When you visit that page, the Meta Pixel may collect the page address and the link that brought you there, the fact that you viewed the page, whether you tapped an App Store or Google Play button, your IP address, browser and device information, and cookie identifiers. Meta may combine this with information it already has, for example if you are logged in to Facebook or Instagram, and processes it under its own <a href="https://www.facebook.com/privacy/policy/">Privacy Policy</a>.</p>
 <p>We set up the Meta Pixel to send only page views and store-button taps. We turned off automatic event detection and automatic advanced matching, and we do not send form entries, email addresses, names, or the questions you ask in the app. Because the page is about a Bible app, Meta may be able to infer that you showed interest in a faith-based product. The Meta Pixel is not used inside the My Shepherd app or on <code>app.myshepherdapp.church</code>.</p>
@@ -113,6 +116,7 @@
 <h2>11. Changes to This Policy</h2>
 <p>We may update this Privacy Policy to reflect changes to the Service, our practices, or applicable requirements. For material changes, we will provide notice by email and an in-app notice at least 14 days before the new version takes effect. The revised policy will include a new effective date.</p>
 <p>Updated December 2026 to describe the Meta Pixel on our marketing landing page and our new mailing address. This update does not change how we handle information in the My Shepherd app.</p>
+<p>Updated December 9, 2026 to describe HeyCatch app analytics in our iOS and Android apps, and to explain that Apple and Google process in-app subscription payments while Stripe processes only optional one-time gifts.</p>
 <h2>12. Contact Us</h2>
 <p>For questions, requests, or concerns about this Privacy Policy, contact us at:</p>
 <p>Bar Above LLC</p>
