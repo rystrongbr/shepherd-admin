@@ -17,7 +17,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { storage } from "../storage";
 import { detectCrisisCategory, type CrisisCategory } from "./patterns";
-import { buildCrisisResponse } from "./response";
+import { buildCrisisResponse, resolveCrisisRegion } from "./response";
 
 /**
  * Pull the user's free-text message from the request. The consumer app calls
@@ -69,7 +69,11 @@ export function crisisSafetyCheck(req: Request, res: Response, next: NextFunctio
 
   logCrisisSignal(category, extractUserId(req), extractSessionId(req));
 
-  const response = buildCrisisResponse(category);
+  // The native app sends the phone's region (two-letter country code, not
+  // location) so the reply shows crisis lines that work where the user is.
+  // Requests without it (the web app, older app builds) get the US set.
+  const region = resolveCrisisRegion(req.get("X-Device-Region"));
+  const response = buildCrisisResponse(category, region);
   // Returned at the top level so the consumer app can branch on
   // `data.type === 'crisis_safety'` regardless of which AI endpoint it hit.
   return res.json(response);
