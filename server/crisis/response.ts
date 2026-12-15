@@ -22,8 +22,9 @@
  *
  * Canada:
  *   - Suicidal / self-harm / method / acute danger → 9-8-8: Suicide Crisis
- *     Helpline (call or text 988, 988.ca) + Kids Help Phone text line
- *     (CONNECT to 686868).
+ *     Helpline (call or text 988, 988.ca) + the adult crisis text line run
+ *     by Kids Help Phone in Canada (text CONNECT to 741741). Youth line
+ *     686868 is not used here because My Shepherd is for adults.
  *   - Abuse disclosures → Kids Help Phone (1-800-668-6868) + 911.
  *   - Partner / spouse violence → 211 (connects to local shelters and family
  *     violence lines; Canada has no single national DV line) + 911.
@@ -187,11 +188,11 @@ const RESOURCES_BY_REGION: Record<CrisisRegion, RegionResources> = {
     default: {
       primary: { name: "9-8-8: Suicide Crisis Helpline", number: "988", text_action: "call or text 988", contact: "988", description: "Call or text, 24/7" },
       secondary: {
-        name: "Kids Help Phone",
-        number: "686868",
-        text_action: "text CONNECT to 686868",
-        contact: "Text CONNECT to 686868",
-        description: "Text 24/7, or call 1-800-668-6868",
+        name: "Crisis Text Line (Canada)",
+        number: "741741",
+        text_action: "text CONNECT to 741741",
+        contact: "Text CONNECT to 741741",
+        description: "Text 24/7 with a trained crisis responder",
       },
     },
     byCategory: {

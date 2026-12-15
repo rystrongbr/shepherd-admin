@@ -36,12 +36,12 @@ test("text-line contacts use the 'Text X to N' form the app turns into an SMS li
   }
 });
 
-test("CA: suicidal, self-harm, method seeking and acute danger route to 988 + Kids Help Phone text", () => {
+test("CA: suicidal, self-harm, method seeking and acute danger route to 988 + adult crisis text line", () => {
   for (const c of ["SUICIDAL_IDEATION", "SELF_HARM", "METHOD_SEEKING", "ACUTE_DANGER"] as const) {
     const { resources } = buildCrisisResponse(c, "CA");
     assert.equal(resources.primary.name, "9-8-8: Suicide Crisis Helpline");
     assert.equal(resources.primary.contact, "988");
-    assert.equal(resources.secondary!.contact, "Text CONNECT to 686868");
+    assert.equal(resources.secondary!.contact, "Text CONNECT to 741741");
   }
 });
 
@@ -58,7 +58,8 @@ test("CA: domestic violence routes to 211 + 911", () => {
 });
 
 test("CA never shows a US-only number", () => {
-  const usOnly = ["741741", "1-800-422-4453", "1-800-656-4673", "1-800-799-7233", "88788"];
+  // 741741 is valid in Canada too (adult line), but the US keyword HOME is not used there.
+  const usOnly = ["Text HOME to 741741", "1-800-422-4453", "1-800-656-4673", "1-800-799-7233", "88788"];
   for (const c of CATEGORIES) {
     const json = JSON.stringify(buildCrisisResponse(c, "CA").resources);
     for (const n of usOnly) assert.ok(!json.includes(n), `CA/${c} contains US-only ${n}`);
