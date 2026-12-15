@@ -10,11 +10,26 @@
  * ALL Scripture here is King James Version, verbatim. It matches My Shepherd's
  * core promise — do not paraphrase.
  *
- * Resource routing (confirmed by the founder):
+ * Resource routing by the phone's region (X-Device-Region). Anything that
+ * isn't a supported region gets the US set, which is what every user saw
+ * before regions existed.
+ *
+ * United States (confirmed by the founder):
  *   - Suicidal / self-harm / method / acute danger → 988 + Crisis Text Line.
  *   - Abuse disclosures → Childhelp (1-800-422-4453) + RAINN (1-800-656-4673),
  *     NOT 988.
  *   - Partner / spouse violence → National DV Hotline (1-800-799-7233) + 911.
+ *
+ * Canada:
+ *   - Suicidal / self-harm / method / acute danger → 9-8-8: Suicide Crisis
+ *     Helpline (call or text 988, 988.ca) + the adult crisis text line run
+ *     by Kids Help Phone in Canada (text CONNECT to 741741). Youth line
+ *     686868 is not used here because My Shepherd is for adults.
+ *   - Abuse disclosures → Kids Help Phone (1-800-668-6868) + 911.
+ *   - Partner / spouse violence → 211 (connects to local shelters and family
+ *     violence lines; Canada has no single national DV line) + 911.
+ *   988 works in Canada too, so the copy that says "call 988" is correct in
+ *   both countries.
  */
 
 import type { CrisisCategory } from "./patterns";
@@ -62,7 +77,6 @@ interface CrisisTemplate {
   scripture: CrisisScripture;
   scripture_secondary: CrisisScripture | null;
   urgency?: CrisisUrgency;
-  resources_override?: CrisisResources;
   trusted_adult_nudge_override?: string;
 }
 
@@ -116,10 +130,6 @@ const CRISIS_RESPONSES: Record<CrisisCategory, CrisisTemplate> = {
       text: "When my father and my mother forsake me, then the LORD will take me up.",
     },
     scripture_secondary: null,
-    resources_override: {
-      primary: { name: "Childhelp National Child Abuse Hotline", number: "1-800-422-4453", contact: "1-800-422-4453", description: "Call or text, 24/7" },
-      secondary: { name: "RAINN National Sexual Assault Hotline", number: "1-800-656-4673", contact: "1-800-656-4673" },
-    },
   },
   DOMESTIC_VIOLENCE: {
     acknowledgment:
@@ -130,31 +140,103 @@ const CRISIS_RESPONSES: Record<CrisisCategory, CrisisTemplate> = {
     },
     scripture_secondary: null,
     urgency: "HIGH",
-    resources_override: {
-      primary: {
-        name: "National Domestic Violence Hotline",
-        number: "1-800-799-7233",
-        text_action: "call 1-800-799-7233 or text START to 88788",
-        contact: "1-800-799-7233",
-        description: "Call 24/7, or text START to 88788",
-      },
-      secondary: {
-        name: "Emergency services",
-        number: "911",
-        text_action: "call 911 if you are in danger right now",
-        contact: "911",
-        description: "If you are in danger right now",
-      },
-    },
     trusted_adult_nudge_override:
       "Please tell one person you trust what you told me: a friend, a family member, a pastor. If it is safe to, save the hotline number somewhere only you can see. You do not have to carry this by yourself.",
   },
 };
 
-const DEFAULT_RESOURCES: CrisisResources = {
-  primary: { name: "988 Suicide & Crisis Lifeline", number: "988", text_action: "call or text 988", contact: "988", description: "Call or text, 24/7" },
-  secondary: { name: "Crisis Text Line", number: "741741", text_action: "text HOME to 741741", contact: "Text HOME to 741741" },
+/** Regions with their own crisis resources. Everything else gets "US". */
+export type CrisisRegion = "US" | "CA";
+
+interface RegionResources {
+  /** Suicidal ideation, self-harm, method seeking, acute danger. */
+  default: CrisisResources;
+  /** Categories that route somewhere other than the default. */
+  byCategory: Partial<Record<CrisisCategory, CrisisResources>>;
+}
+
+const RESOURCES_BY_REGION: Record<CrisisRegion, RegionResources> = {
+  US: {
+    default: {
+      primary: { name: "988 Suicide & Crisis Lifeline", number: "988", text_action: "call or text 988", contact: "988", description: "Call or text, 24/7" },
+      secondary: { name: "Crisis Text Line", number: "741741", text_action: "text HOME to 741741", contact: "Text HOME to 741741" },
+    },
+    byCategory: {
+      ABUSE_DISCLOSURE: {
+        primary: { name: "Childhelp National Child Abuse Hotline", number: "1-800-422-4453", contact: "1-800-422-4453", description: "Call or text, 24/7" },
+        secondary: { name: "RAINN National Sexual Assault Hotline", number: "1-800-656-4673", contact: "1-800-656-4673" },
+      },
+      DOMESTIC_VIOLENCE: {
+        primary: {
+          name: "National Domestic Violence Hotline",
+          number: "1-800-799-7233",
+          text_action: "call 1-800-799-7233 or text START to 88788",
+          contact: "1-800-799-7233",
+          description: "Call 24/7, or text START to 88788",
+        },
+        secondary: {
+          name: "Emergency services",
+          number: "911",
+          text_action: "call 911 if you are in danger right now",
+          contact: "911",
+          description: "If you are in danger right now",
+        },
+      },
+    },
+  },
+  CA: {
+    default: {
+      primary: { name: "9-8-8: Suicide Crisis Helpline", number: "988", text_action: "call or text 988", contact: "988", description: "Call or text, 24/7" },
+      secondary: {
+        name: "Crisis Text Line (Canada)",
+        number: "741741",
+        text_action: "text CONNECT to 741741",
+        contact: "Text CONNECT to 741741",
+        description: "Text 24/7 with a trained crisis responder",
+      },
+    },
+    byCategory: {
+      ABUSE_DISCLOSURE: {
+        primary: { name: "Kids Help Phone", number: "1-800-668-6868", contact: "1-800-668-6868", description: "Call 24/7, or text CONNECT to 686868" },
+        secondary: {
+          name: "Emergency services",
+          number: "911",
+          text_action: "call 911 if you are in danger right now",
+          contact: "911",
+          description: "If you are in danger right now",
+        },
+      },
+      DOMESTIC_VIOLENCE: {
+        primary: {
+          name: "211",
+          number: "211",
+          text_action: "call 211 to reach a shelter or family violence line near you",
+          contact: "211",
+          description: "Finds shelters and family violence help near you",
+        },
+        secondary: {
+          name: "Emergency services",
+          number: "911",
+          text_action: "call 911 if you are in danger right now",
+          contact: "911",
+          description: "If you are in danger right now",
+        },
+      },
+    },
+  },
 };
+
+/**
+ * Maps the X-Device-Region value (a two-letter country code from the phone's
+ * region setting) to a supported region. Missing, malformed or unsupported
+ * values get "US", the original behavior.
+ */
+export function resolveCrisisRegion(raw: unknown): CrisisRegion {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof value !== "string") return "US";
+  const code = value.trim().toUpperCase();
+  return code === "CA" ? "CA" : "US";
+}
 
 const TRUSTED_ADULT_NUDGE =
   "Please tell one person who loves you what you told me. Not tomorrow — today. Your mom, your dad, a pastor, an aunt, a friend's parent, a teacher you trust. You do not have to carry this by yourself, and you were never meant to.";
@@ -163,12 +245,14 @@ const FOOTER =
   "My Shepherd is not a replacement for a doctor, counselor, or crisis professional. If you are in danger right now, call 988.";
 
 /**
- * Build the crisis response payload for a detected category. Falls back to the
- * SUICIDAL_IDEATION template if an unknown category is somehow passed in.
+ * Build the crisis response payload for a detected category and region. Falls
+ * back to the SUICIDAL_IDEATION template if an unknown category is somehow
+ * passed in, and to US resources for an unknown region.
  */
-export function buildCrisisResponse(category: CrisisCategory): CrisisResponse {
+export function buildCrisisResponse(category: CrisisCategory, region: CrisisRegion = "US"): CrisisResponse {
   const template = CRISIS_RESPONSES[category] || CRISIS_RESPONSES.SUICIDAL_IDEATION;
-  const resources = template.resources_override || DEFAULT_RESOURCES;
+  const regional = RESOURCES_BY_REGION[region] || RESOURCES_BY_REGION.US;
+  const resources = regional.byCategory[category] || regional.default;
 
   return {
     type: "crisis_safety",
