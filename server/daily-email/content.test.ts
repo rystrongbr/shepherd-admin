@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildContent, contentSchema, PLACEHOLDER_MARKER, rawAdvent2026, type Entry } from "./content";
+import { buildContent, contentSchema, PLACEHOLDER_MARKER, rawDailyVerses, type Entry } from "./content";
 import { canonicalText, loadCorpus } from "../kjv/canonical";
 
 const valid: Entry = {
@@ -14,26 +14,39 @@ const valid: Entry = {
   approved: true,
 };
 
-test("advent-2026.json is valid (fails loudly on any schema error)", () => {
+test("daily-verses.json is valid (fails loudly on any schema error)", () => {
   // contentSchema.parse throws with every issue listed.
-  const content = buildContent(rawAdvent2026);
-  assert.equal(content.entries.length, 25);
+  const content = buildContent(rawDailyVerses);
+  assert.ok(content.entries.length >= 7);
+  const dates = content.entries.map(e => e.date);
+  assert.deepEqual([...dates].sort(), dates, "entries are in date order");
   content.entries.forEach((entry, index) => {
-    const day = index + 1;
-    assert.equal(entry.day, day);
-    assert.equal(entry.date, `2026-12-${String(day).padStart(2, "0")}`);
+    assert.equal(entry.day, index + 1);
+    assert.equal(entry.approved, false, `${entry.date}: drafts ship unapproved; Ryan approves each one`);
     if (entry.ctaUrl) {
       const url = new URL(entry.ctaUrl);
       assert.equal(url.searchParams.get("src"), "daily_email");
-      assert.equal(url.searchParams.get("campaign"), `advent_d${String(day).padStart(2, "0")}`);
+      assert.equal(url.searchParams.get("campaign"), `daily_${entry.date.replace(/-/g, "")}`);
     }
   });
+  // Christmas week stays worship-only: no download button.
+  for (const date of ["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"]) {
+    const entry = content.entry(date);
+    if (entry) assert.equal(entry.ctaUrl, null, `${date} must not carry a download button`);
+  }
+});
+
+test("kicker and feedbackAsk are optional, and placeholders block approval there too", () => {
+  assert.doesNotThrow(() => contentSchema.parse([{ ...valid, kicker: "Today's verse", feedbackAsk: "Hit reply and tell me." }]));
+  assert.doesNotThrow(() => contentSchema.parse([{ ...valid, feedbackAsk: null }]));
+  assert.throws(() => contentSchema.parse([{ ...valid, feedbackAsk: `Tell me ${PLACEHOLDER_MARKER}` }]));
+  assert.throws(() => contentSchema.parse([{ ...valid, kicker: `${PLACEHOLDER_MARKER}` }]));
 });
 
 test("every verse in the content file matches canonical KJV exactly (approved entries required)", () => {
   const corpus = loadCorpus();
   assert.ok(corpus, "KJV corpus must be available for this test");
-  const content = buildContent(rawAdvent2026);
+  const content = buildContent(rawDailyVerses);
   for (const entry of content.entries) {
     const placeholder = entry.verseText.includes(PLACEHOLDER_MARKER) || entry.verseRef.includes(PLACEHOLDER_MARKER);
     if (placeholder) {

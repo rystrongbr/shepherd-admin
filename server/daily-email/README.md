@@ -5,7 +5,7 @@ waitlist (`server/waitlist`) and the church email module (`server/email`).
 
 ## Content and approval
 
-- `content/advent-2026.json`: one entry per date (`2026-12-01` … `2026-12-25`).
+- `content/daily-verses.json`: one everyday KJV entry per date (starting `2026-12-21`), with optional `kicker` and `feedbackAsk` (a short reply-to-Ryan question for early readers).
 - Only entries with `"approved": true` are ever sent, by the 6 AM job or as a
   late joiner's welcome. If a day's entry is missing or unapproved, nothing is
   sent that day.
@@ -15,7 +15,7 @@ waitlist (`server/waitlist`) and the church email module (`server/email`).
   `[placeholder]` and can't be approved.
 - At boot the file is validated again. If it's invalid, the app keeps running,
   logs `[daily-email] CONTENT INVALID`, and sends nothing.
-- Preview any entry (owner session): `GET /api/daily-email/preview/2026-12-01`
+- Preview any entry (owner session): `GET /api/daily-email/preview/2026-12-21`
   (add `?format=text` for the plain-text part). `GET /api/daily-email/entries`
   lists every entry and whether it's approved.
 

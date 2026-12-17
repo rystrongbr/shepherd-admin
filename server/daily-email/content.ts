@@ -1,5 +1,5 @@
 import { z } from "zod";
-import advent2026 from "./content/advent-2026.json";
+import dailyVerses from "./content/daily-verses.json";
 
 /**
  * Daily verse email content + approval gate.
@@ -20,6 +20,8 @@ export const entrySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
     .refine(value => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value), "invalid date"),
   day: z.number().int().min(1).max(366),
+  /** Small heading above the verse, e.g. "Today's verse". Defaults to "Today's verse". */
+  kicker: text(40).optional(),
   subject: text(120),
   preheader: text(200),
   verseRef: text(80),
@@ -28,6 +30,8 @@ export const entrySchema = z.object({
   question: text(400),
   ctaLabel: text(60).nullable(),
   ctaUrl: z.string().url().max(300).nullable(),
+  /** Optional note from Ryan asking for feedback (readers reply to the email). */
+  feedbackAsk: text(600).nullable().optional(),
   approved: z.boolean(),
 }).strict().superRefine((entry, ctx) => {
   if ((entry.ctaLabel === null) !== (entry.ctaUrl === null)) {
@@ -48,7 +52,7 @@ export const entrySchema = z.object({
     }
   }
   if (entry.approved) {
-    const fields = [entry.subject, entry.preheader, entry.verseRef, entry.verseText, entry.reflection, entry.question, entry.ctaLabel ?? ""];
+    const fields = [entry.subject, entry.preheader, entry.verseRef, entry.verseText, entry.reflection, entry.question, entry.ctaLabel ?? "", entry.kicker ?? "", entry.feedbackAsk ?? ""];
     if (fields.some(value => value.toLowerCase().includes(PLACEHOLDER_MARKER))) {
       ctx.addIssue({ code: "custom", message: "approved entries cannot contain placeholder text", path: ["approved"] });
     }
@@ -103,7 +107,7 @@ let loaded: Content | null = null;
 export function loadContent(): Content {
   if (loaded) return loaded;
   try {
-    loaded = buildContent(advent2026);
+    loaded = buildContent(dailyVerses);
     const approved = loaded.entries.filter(e => e.approved).length;
     console.log(`[daily-email] content valid entries=${loaded.entries.length} approved=${approved}`);
   } catch (error) {
@@ -116,4 +120,4 @@ export function loadContent(): Content {
   return loaded;
 }
 
-export const rawAdvent2026: unknown = advent2026;
+export const rawDailyVerses: unknown = dailyVerses;

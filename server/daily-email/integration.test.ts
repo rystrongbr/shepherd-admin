@@ -41,7 +41,7 @@ test("actual routing: public signup/unsubscribe bypass the /api gate; admin rout
     const waitlist = sqlite.prepare("SELECT name FROM sqlite_master WHERE name = 'launch_waitlist'").get();
     if (waitlist) assert.equal((sqlite.prepare("SELECT COUNT(*) AS n FROM launch_waitlist").get() as { n: number }).n, 0);
 
-    for (const route of ["/api/daily-email/subscribers", "/api/v1/daily-email/subscribers", "/api/daily-email/export", "/api/daily-email/preview/2026-12-01"]) {
+    for (const route of ["/api/daily-email/subscribers", "/api/v1/daily-email/subscribers", "/api/daily-email/export", "/api/daily-email/preview/2026-12-21"]) {
       assert.equal((await fetch(base + route)).status, 401, route);
       assert.equal((await fetch(base + route, { headers: { Authorization: `Bearer ${token("user")}` } })).status, 401, route);
       assert.equal((await fetch(base + route, { headers: { Authorization: `Bearer ${token("admin", "admin")}` } })).status, 403, route);

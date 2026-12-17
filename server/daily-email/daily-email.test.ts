@@ -90,7 +90,7 @@ test("signup stores consent + attribution, normalizes email, generic response, l
     assert.equal(f.sent[0].kind, "welcome");
     assert.equal(f.sent[0].to, "friend@example.com");
     assert.equal(f.sent[0].rendered.subject, "Day 3 subject");
-    assert.ok(f.sent[0].rendered.html.includes("Advent · Day 3"));
+    assert.ok(f.sent[0].rendered.html.includes("Today&#39;s verse"));
     assert.ok(f.sent[0].rendered.html.includes("Welcome, Ruth."));
     assert.deepEqual(f.store.sendRow(rows[0].id, "2026-12-03"), { kind: "welcome", status: "sent", attempts: 1 });
     const result = await f.job();
@@ -326,7 +326,7 @@ test("owner-only admin: count, CSV export, entries and preview", async () => {
     assert.equal(preview.status, 200);
     const html = await preview.text();
     assert.match(html, /NOT APPROVED/);
-    assert.match(html, /Advent · Day 4/);
+    assert.match(html, /Today&#39;s verse/);
     const text = await (await fetch(`${f.base}/api/daily-email/preview/2026-12-01?format=text`, auth)).text();
     assert.match(text, /^Subject: Day 1 subject/);
     assert.equal((await fetch(`${f.base}/api/daily-email/preview/2026-12-31`, auth)).status, 404);
@@ -340,7 +340,7 @@ test("rendering: large accessible type, escaped content, footer, CTA rules, List
   const url = "https://app.myshepherdapp.church/daily-email/unsubscribe?token=" + "x".repeat(43);
   const r = renderDaily(entry(1, true), url);
   assert.equal(r.subject, "Day 1 subject");
-  assert.ok(r.html.includes("Advent · Day 1"));
+  assert.ok(r.html.includes("Today&#39;s verse"));
   assert.ok(r.html.includes("Luke 2:11"));
   assert.ok(r.html.includes("Georgia"));
   assert.ok(r.html.includes("Good news &lt;b&gt;for&lt;/b&gt; you &amp; me."), "content is escaped");
@@ -356,6 +356,11 @@ test("rendering: large accessible type, escaped content, footer, CTA rules, List
   assert.ok(r.text.includes("Unsubscribe: " + url));
   assert.ok(r.text.includes("For unto you is born this day"));
   assert.ok(r.text.includes(FOOTER_ADDRESS));
+  assert.ok(!r.html.includes("border-left:4px solid"), "no feedback box unless the entry asks");
+  const fb = renderDaily(entry(2, true, { kicker: "A note from Ryan", feedbackAsk: "What would you change? Just hit reply." }), url);
+  assert.ok(fb.html.includes("A note from Ryan"));
+  assert.ok(fb.html.includes("What would you change? Just hit reply."));
+  assert.ok(fb.text.includes("What would you change? Just hit reply."));
   const noCta = renderDaily(entry(5, true, { ctaLabel: null, ctaUrl: null }), url);
   assert.ok(!noCta.html.includes("Ask My Shepherd this question"));
   assert.ok(!noCta.text.includes("/get?"));

@@ -81,9 +81,9 @@ async function seed() {
   for (const [email, device, source] of [["w1.secret@example.com", "iphone", "podcast"], ["w2.secret@example.com", "android", "podcast"], ["w3.secret@example.com", "iphone", ""]] as const) {
     store.insert({ email, firstName: "Wfirst", device, source, medium: "audio", campaign: "launch", content: "" });
   }
-  // The waitlist store stamps rows with the real clock; pin them to the fixed
-  // test "today" so this suite doesn't depend on when it runs.
-  sqlite.prepare("UPDATE launch_waitlist SET created_at = ?").run(day(0));
+  // The waitlist store stamps rows with the real clock; pin them to the test's
+  // fixed "today" so the daily series doesn't break once that date has passed.
+  sqlite.prepare(`UPDATE launch_waitlist SET created_at = ?`).run(day(0));
 
   const { createDailyEmailStore } = await import("../daily-email/store");
   const daily = createDailyEmailStore(sqlite);
