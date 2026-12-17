@@ -12,7 +12,7 @@
     "ctaLabel": "Ask My Shepherd this question",
     "ctaUrl": "https://app.myshepherdapp.church/get?src=daily_email&campaign=daily_20261221",
     "feedbackAsk": "I'm Ryan, and I built My Shepherd. You're one of our earliest readers, and that means a lot. If you've tried the app, what's one thing you'd change? Just hit reply. I read every one.",
-    "approved": false
+    "approved": true
   },
   {
     "date": "2026-12-22",
@@ -27,7 +27,7 @@
     "ctaLabel": null,
     "ctaUrl": null,
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   },
   {
     "date": "2026-12-23",
@@ -42,7 +42,7 @@
     "ctaLabel": null,
     "ctaUrl": null,
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   },
   {
     "date": "2026-12-24",
@@ -57,7 +57,7 @@
     "ctaLabel": null,
     "ctaUrl": null,
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   },
   {
     "date": "2026-12-25",
@@ -72,7 +72,7 @@
     "ctaLabel": null,
     "ctaUrl": null,
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   },
   {
     "date": "2026-12-26",
@@ -87,7 +87,7 @@
     "ctaLabel": "Ask My Shepherd this question",
     "ctaUrl": "https://app.myshepherdapp.church/get?src=daily_email&campaign=daily_20261226",
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   },
   {
     "date": "2026-12-27",
@@ -102,7 +102,7 @@
     "ctaLabel": "Ask My Shepherd this question",
     "ctaUrl": "https://app.myshepherdapp.church/get?src=daily_email&campaign=daily_20261227",
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   },
   {
     "date": "2026-12-28",
@@ -117,7 +117,7 @@
     "ctaLabel": "Ask My Shepherd this question",
     "ctaUrl": "https://app.myshepherdapp.church/get?src=daily_email&campaign=daily_20261228",
     "feedbackAsk": "A quick question from Ryan: what would make this email more helpful to you each morning? Hit reply and tell me. Even one sentence helps.",
-    "approved": false
+    "approved": true
   },
   {
     "date": "2026-12-29",
@@ -132,7 +132,7 @@
     "ctaLabel": "Ask My Shepherd this question",
     "ctaUrl": "https://app.myshepherdapp.church/get?src=daily_email&campaign=daily_20261229",
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   },
   {
     "date": "2026-12-30",
@@ -147,7 +147,7 @@
     "ctaLabel": "Ask My Shepherd this question",
     "ctaUrl": "https://app.myshepherdapp.church/get?src=daily_email&campaign=daily_20261230",
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   },
   {
     "date": "2026-12-31",
@@ -162,7 +162,7 @@
     "ctaLabel": "Ask My Shepherd this question",
     "ctaUrl": "https://app.myshepherdapp.church/get?src=daily_email&campaign=daily_20261231",
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   },
   {
     "date": "2027-01-01",
@@ -177,7 +177,7 @@
     "ctaLabel": "Ask My Shepherd this question",
     "ctaUrl": "https://app.myshepherdapp.church/get?src=daily_email&campaign=daily_20270101",
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   },
   {
     "date": "2027-01-02",
@@ -192,7 +192,7 @@
     "ctaLabel": "Ask My Shepherd this question",
     "ctaUrl": "https://app.myshepherdapp.church/get?src=daily_email&campaign=daily_20270102",
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   },
   {
     "date": "2027-01-03",
@@ -207,6 +207,6 @@
     "ctaLabel": "Ask My Shepherd this question",
     "ctaUrl": "https://app.myshepherdapp.church/get?src=daily_email&campaign=daily_20270103",
     "feedbackAsk": null,
-    "approved": false
+    "approved": true
   }
 ]

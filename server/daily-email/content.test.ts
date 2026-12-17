@@ -22,7 +22,7 @@ test("daily-verses.json is valid (fails loudly on any schema error)", () => {
   assert.deepEqual([...dates].sort(), dates, "entries are in date order");
   content.entries.forEach((entry, index) => {
     assert.equal(entry.day, index + 1);
-    assert.equal(entry.approved, false, `${entry.date}: drafts ship unapproved; Ryan approves each one`);
+    assert.equal(entry.approved, true, `${entry.date}: Ryan approved all 14 on 2026-12-17`);
     if (entry.ctaUrl) {
       const url = new URL(entry.ctaUrl);
       assert.equal(url.searchParams.get("src"), "daily_email");
